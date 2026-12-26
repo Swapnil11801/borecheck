@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it, and credit the SASMIT project for the data."
+title: "BoreCheck: electrical soundings against drill holes in Matlab, Bangladesh"
+version: 1.0.0
+date-released: 2026-12-26
+authors:
+  - family-names: Ray
+    given-names: Swapnil
+repository-code: "https://github.com/Swapnil11801/borecheck"
+license: MIT

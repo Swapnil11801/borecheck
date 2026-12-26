@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BoreCheck: electrical soundings against drill holes in Matlab, Bangladesh</title>
+<meta name="description" content="A re-analysis of 22 electrical soundings from Matlab, Bangladesh, tested against five drill holes.">
+<style>
+:root{--bg:#f5f2ea;--surface:#fffdf9;--ink:#20262a;--ink2:#566066;--line:#dcd6c9;--est:#007d96;--obs:#c4622d;--sand:#e2b457;--clay:#7b848a;--soft:#e8e3d7;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#131617;--surface:#1b1f20;--ink:#e9e6df;--ink2:#a9b0b2;--line:#343a3c;--est:#1ba0bb;--obs:#d9733a;--sand:#c99a3f;--clay:#5d666b;--soft:#272c2e;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 72px}
+h1,h2,h3{font-family:Charter,"Iowan Old Style",Georgia,serif;line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,6vw,46px);letter-spacing:-.015em}
+h2{font-size:27px;margin:56px 0 12px}
+h3{font-size:19px;margin:28px 0 6px}
+p{margin:0 0 14px;max-width:68ch}
+a{color:var(--est)}
+.by,.note,figcaption{color:var(--ink2);font-size:14.5px;line-height:1.5}
+.by{margin:14px 0 28px}
+.lead{font-size:20px;line-height:1.5}
+.finds{display:grid;gap:0;margin:28px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.finds li{display:grid;grid-template-columns:minmax(120px,170px) 1fr;gap:20px;padding:16px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.finds b{font:600 27px/1.1 Charter,Georgia,serif;font-variant-numeric:tabular-nums}
+.finds p{margin:0}
+figure{margin:22px 0 26px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px}
+figcaption{margin-top:10px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--ink2);font:12.5px system-ui,sans-serif}
+svg .t{fill:var(--ink);font-weight:600}
+.grid{stroke:var(--line);stroke-width:1}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.ctl select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:44px;max-width:100%}
+.ctl button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;min-width:44px;min-height:44px;cursor:pointer}
+.ctl button:hover,.ctl select:hover{border-color:var(--est)}
+:focus-visible{outline:2px solid var(--est);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.two>*{min-width:0}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--ink2);margin:0 0 12px}
+.key i{display:inline-block;width:14px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.key i.dot{width:10px;height:10px;border-radius:50%}.key i.ln{height:3px;vertical-align:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--ink2)}
+details{margin-top:12px;font-size:15px}summary{cursor:pointer;color:var(--est);min-height:32px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13.5px;line-height:1.35;padding:6px 9px;border-radius:5px;opacity:0;max-width:240px;z-index:9}
+.refs{padding-left:20px;font-size:15px}.refs li{margin-bottom:8px}
+.site{cursor:pointer}
+@media(max-width:640px){.two{grid-template-columns:1fr}.finds li{grid-template-columns:1fr;gap:4px}main{padding-top:28px}figure{padding:14px}}
+</style>
+</head>
+<body>
+<main>
+<h1>How much can electrical soundings tell us about safe water in Matlab?</h1>
+<p class="by">Swapnil Ray · December 2026 · A re-analysis of my undergraduate thesis data · <a href="https://github.com/Swapnil11801/borecheck">Code and data</a></p>
+<p class="lead">In Matlab, Bangladesh, water from shallow wells often contains arsenic. An electrical sounding measures how well the ground carries current, and it is much cheaper than drilling. I took the 22 soundings from my undergraduate thesis and tested them against five drill holes in the same area.</p>
+<ul class="finds" id="finds"></ul>
+
+<h2>Look at the data</h2>
+<p>Choose a site on the map or in the list. The left chart shows the field readings. The right chart shows the layers that could explain them. The shaded band is the range that holds 90% of the models that fit, so a wide band means the sounding cannot decide.</p>
+<figure>
+  <div class="ctl"><label for="pick">Site</label><select id="pick"></select><button id="prev" aria-label="Previous site">←</button><button id="next" aria-label="Next site">→</button></div>
+  <svg id="map" role="img" aria-label="Map of 22 soundings and 5 drill holes"></svg>
+  <div class="key" style="margin-top:14px"><span><i class="dot" style="background:var(--obs)"></i>Field reading</span><span><i class="ln" style="background:var(--est)"></i>Best estimate</span><span><i style="background:var(--est);opacity:.22"></i>90% range</span><span id="logkey"><i style="background:var(--sand)"></i>Drilled: sand <i style="background:var(--clay);margin-left:12px"></i>Drilled: clay or silt</span></div>
+  <div class="two"><svg id="curve" role="img" aria-label="Readings and fitted curve"></svg><svg id="prof" role="img" aria-label="Resistivity with depth"></svg></div>
+  <figcaption id="cap"></figcaption>
+  <details><summary>Readings for this site as a table</summary><div class="scroll"><table id="tab"></table></div></details>
+</figure>
+
+<h2>1. The frequencies in my thesis were not geology</h2>
+<p>My thesis ran a Fourier transform on each sounding and found the same frequencies at many sites: 0.15, 0.26, 0.33 and 0.48. I took this as a sign of a shared geological feature. It was not.</p>
+<p>Every sounding has 27 readings, and a Fourier transform of 27 numbers can only give peaks at multiples of 1/27. The same values would appear at any site in the world. The readings are also unevenly spaced, from 1 to 400 m, which a standard Fourier transform does not allow for.</p>
+<figure><div class="key"><span><i style="background:var(--est)"></i>Real soundings</span><span><i style="background:var(--soft);border:1px solid var(--line)"></i>Range after shuffling the readings (95%)</span></div>
+<svg id="fft" role="img" aria-label="Number of sites with a peak at each possible frequency"></svg><figcaption id="fftcap"></figcaption></figure>
+<p id="ffttext"></p>
+<p id="shift"></p>
+
+<h2>2. Most soundings blur before they reach the target</h2>
+<p id="limittext"></p>
+<figure><svg id="lim" role="img" aria-label="Depth limit at each site compared with the first brown sand in the drill holes"></svg><figcaption>Each dot is the depth at which the 90% range first exceeds a factor of three. The band covers the depths where the five drill holes first met brown sand.</figcaption></figure>
+<p id="thick"></p>
+
+<h2>3. On their own, they did not find the sand</h2>
+<p>I gave each drill hole its nearest sounding and asked one question. If you pick a sand depth and a clay depth at random, how often does the sounding give the sand the higher resistivity? A score of 0.5 is a coin toss and 1.0 is perfect.</p>
+<figure><svg id="power" role="img" aria-label="Scores of the real soundings, random soundings and simulated soundings"></svg><figcaption id="powcap"></figcaption></figure>
+<p id="powtext"></p>
+<div class="scroll"><table id="holes"></table></div>
+<p class="note" style="margin-top:10px" id="holenote"></p>
+
+<h2>4. With a drill hole beside them, they say more</h2>
+<p id="guided"></p>
+<p id="swap"></p>
+
+<h2>What this means</h2>
+<p>In this area, a sounding alone should not be used to choose the depth of a safe well. Its best use is probably to extend a drill hole over short distances, where the layers are already known. That fits an earlier study near the Meghna River, which found that salty water can hide the difference between sand and clay and that boreholes and salinity measurements are needed (Pedrazas et al., 2021).</p>
+
+<h2>Limits</h2>
+<ul>
+  <li><b>Five drill holes is a small test.</b> Three of them are more than 0.5 km from the nearest sounding, and one is 1.65 km away, so some of the mismatch may be real change in the ground.</li>
+  <li><b>There are no water tests here.</b> Brown sand is a known sign of low arsenic in Matlab, but it is not a measurement. Salinity is unknown too.</li>
+  <li><b>Flat layers are assumed.</b> Each sounding is treated as if the ground did not change sideways.</li>
+  <li><b>Electrode details are partly assumed.</b> The distances between the inner electrodes were inferred from the repeated readings. Jumps between them are allowed for.</li>
+  <li><b>Some soundings are noisy,</b> mainly sites 7, 13, 14 and 22.</li>
+</ul>
+
+<h2>Methods</h2>
+<p>Each sounding was fitted with five flat layers using Bayesian sampling (48 chains, 16,000 steps), with resistivities from 2 to 400 Ω·m and layer thicknesses from 0.5 to 120 m. The noise level was estimated for each site. The layer model matches the exact two-layer solution to within 0.01%. Models with four and six layers give the same conclusions. The simulated surveys use the real drill logs, the same electrode distances and similar noise, and go through the same steps.</p>
+<p>One reading was corrected: site 21 at 250 m was typed as 34016 and is read as 34.016. The top 2 m is left out of the drill hole comparison because it mostly reflects soil moisture.</p>
+
+<h2>Data and credit</h2>
+<p>The soundings and drill logs were collected for the SASMIT project (Sustainable Arsenic Mitigation), run by KTH Royal Institute of Technology, the University of Dhaka and NGO Forum for Public Health, and funded by Sida. They are used here with the permission of my thesis supervisor, Prof. Md. Moklesur Rahman, Jashore University of Science and Technology. Any mistakes are mine.</p>
+<p>I used an AI assistant (Claude) to write much of the code and the first draft of this page.</p>
+<h3>References</h3>
+<ul class="refs">
+  <li>Hossain, M., et al. (2009). Delineation of the targeted arsenic-safe aquifers using vertical electrical soundings in Matlab, Bangladesh. <i>GSA Annual Meeting, Portland</i>, abstract. The original SASMIT interpretation, based on 54 soundings.</li>
+  <li>Hossain, M., et al. (2014). Sediment color tool for targeting arsenic-safe aquifers for the installation of shallow drinking water tubewells. <i>Science of the Total Environment</i>, 493, 615–625.</li>
+  <li>Pedrazas, M. N., et al. (2021). Application of electrical resistivity to map the stratigraphy and salinity of fluvio-deltaic aquifers: case studies from Bangladesh that reveal benefits and pitfalls. <i>Hydrogeology Journal</i>. <a href="https://doi.org/10.1007/s10040-021-02342-y">doi:10.1007/s10040-021-02342-y</a></li>
+  <li>von Brömssen, M., et al. (2007). Targeting low-arsenic aquifers in Matlab Upazila, Southeastern Bangladesh. <i>Science of the Total Environment</i>, 379.</li>
+</ul>
+</main>
+<div id="tip" role="status"></div>
+<script>
+const D=/*DATA*/null;
+const CW=()=>Math.round(Math.max(320,Math.min(800,$("#fft").parentNode.clientWidth-30)));
+const $=(s)=>document.querySelector(s),NS="http://www.w3.org/2000/svg";
+const el=(p,t,a={},txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;p.append(e);return e};
+const tip=$("#tip");
+function hover(e,text){e.addEventListener("pointermove",(v)=>{tip.textContent=text;tip.style.opacity=1;tip.style.left=Math.min(v.clientX+12,innerWidth-tip.offsetWidth-8)+"px";tip.style.top=Math.max(8,v.clientY-40)+"px"});e.addEventListener("pointerleave",()=>tip.style.opacity=0)}
+const f2=(v)=>v.toFixed(2),pct=(v)=>Math.round(v*100)+"%",L5=D.layers.layers["5"],F=D.fourier,G=D.guided,R=D.resolution,P=D.power;
+const ids=Object.keys(D.sites).map(Number).sort((a,b)=>a-b),lims=ids.map((i)=>D.layers.sites[i].limit_m).sort((a,b)=>a-b);
+const brown=Object.values(R.brown_sand_first_m),bmin=Math.min(...brown),bmax=Math.max(...brown);
+const holesBySite={};for(const [h,p] of Object.entries(D.layers.pairs))(holesBySite[p.site]??=[]).push([+h,p.km]);
+
+$("#finds").innerHTML=[
+ [`1/${F.n_readings}`,`The “recurring frequencies” in my thesis came from the number of readings, not from the ground.`],
+ [`${Math.round(D.layers.limit_median)} m`,`Typical depth at which a sounding stops being precise. Brown sand, a known sign of low arsenic, starts at ${Math.round(bmin)} to ${Math.round(bmax)} m in the drill holes.`],
+ [`${f2(L5.auc)}`,`Score for telling sand from clay, where 0.5 is a coin toss. Soundings picked at random score about the same (${f2(L5.auc_random_pairs[1])}).`],
+ [`${(G.closest[5].sand/G.closest[5].clay).toFixed(1)} times`,`How much more resistive sand is than clay beside drill hole 5, once the layers are known. The contrast seems real, but the sounding cannot find the layers by itself.`]
+].map(([a,b])=>`<li><b>${a}</b><p>${b}</p></li>`).join("");
+
+function map(cur){const s=$("#map"),W=CW(),H=W<560?360:330;s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.replaceChildren();
+ const lon=[90.676,90.79],lat=[23.287,23.404],k=Math.min((W-20)/((lon[1]-lon[0])*.9184),(H-36)/(lat[1]-lat[0])),x=(o)=>W/2+(o-(lon[0]+lon[1])/2)*.9184*k,y=(a)=>H/2-8-(a-(lat[0]+lat[1])/2)*k;
+ for(const [h,b] of Object.entries(D.holes)){const g=el(s,"g");el(g,"rect",{x:x(b.lon)-6,y:y(b.lat)-6,width:12,height:12,fill:"var(--sand)",stroke:"var(--ink)","stroke-width":1.2,transform:`rotate(45 ${x(b.lon)} ${y(b.lat)})`});hover(g,`Drill hole ${h}, ${b.village}`)}
+ for(const i of ids){const p=D.sites[i],g=el(s,"g",{class:"site"}),on=i===cur;el(g,"circle",{cx:x(p.lon),cy:y(p.lat),r:18,fill:"transparent"});el(g,"circle",{cx:x(p.lon),cy:y(p.lat),r:on?9:6,fill:on?"var(--est)":"var(--surface)",stroke:"var(--est)","stroke-width":2});el(g,"text",{x:x(p.lon)+11,y:y(p.lat)-6,class:on?"t":""},i);hover(g,`Site ${i}, ${p.village}`);g.addEventListener("click",()=>show(i))}
+ if(W<560)s.querySelectorAll("text").forEach((t)=>t.style.fontSize="13px");
+ const kx=k/111.2*2;el(s,"line",{x1:16,x2:16+kx,y1:H-14,y2:H-14,stroke:"var(--ink2)","stroke-width":2});el(s,"text",{x:16,y:H-22},"2 km");
+ const g=el(s,"g",{transform:W<560?`translate(${W-110} ${H-64})`:"translate(0 0)"});el(g,"rect",{x:16,y:12,width:11,height:11,fill:"var(--sand)",stroke:"var(--ink)",transform:"rotate(45 21.5 17.5)"});el(g,"text",{x:36,y:22},"Drill hole");el(g,"circle",{cx:21.5,cy:40,r:6,fill:"var(--surface)",stroke:"var(--est)","stroke-width":2});el(g,"text",{x:36,y:44},"Sounding")}
+
+function axes(s,W,H,m,xt,yt,x,y,xl,yl){for(const v of xt){el(s,"line",{class:"grid",x1:x(v),x2:x(v),y1:m.t,y2:H-m.b});el(s,"text",{x:x(v),y:H-m.b+17,"text-anchor":"middle"},v)}for(const v of yt){el(s,"line",{class:"grid",x1:m.l,x2:W-m.r,y1:y(v),y2:y(v)});el(s,"text",{x:m.l-7,y:y(v)+4,"text-anchor":"end"},v)}el(s,"text",{x:(m.l+W-m.r)/2,y:H-2,"text-anchor":"middle"},xl);el(s,"text",{x:0,y:12},yl)}
+const lg=Math.log10,scale=(a,b,c,d,log)=>log?(v)=>c+(lg(v)-lg(a))/(lg(b)-lg(a))*(d-c):(v)=>c+(v-a)/(b-a)*(d-c);
+
+function show(i){const W=380,H=400,m={l:38,r:8,t:26,b:38},d=D.layers.sites[i],r=D.readings[i],p=D.sites[i];$("#pick").value=i;map(i);
+ let s=$("#curve");s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.replaceChildren();let x=scale(.8,500,m.l,W-m.r,1),y=scale(2,150,H-m.b,m.t,1);
+ axes(s,W,H,m,[1,10,100],[2,5,10,20,50,100],x,y,"Electrode distance, AB/2 (m)","Apparent resistivity (Ω·m)");
+ const seen={},c=[];D.ab2.forEach((a,k)=>{if(!seen[a]){seen[a]=1;c.push([x(a),y(d.curve[k])])}});el(s,"polyline",{points:c.map((q)=>q.join()).join(" "),fill:"none",stroke:"var(--est)","stroke-width":2});
+ D.ab2.forEach((a,k)=>{const g=el(s,"circle",{cx:x(a),cy:y(r[k]),r:4.5,fill:"var(--obs)",stroke:"var(--surface)","stroke-width":1.5});hover(g,`${a} m: ${r[k]} Ω·m`)});
+ s=$("#prof");s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.replaceChildren();const hs=(holesBySite[i]||[]).sort((a,b)=>a[1]-b[1]),w=hs.length?26:0,mm={...m,l:m.l+w+(w?6:0)};x=scale(2,400,mm.l,W-m.r,1);y=scale(0,92,m.t,H-m.b);
+ for(const v of [2,10,50,200]){el(s,"line",{class:"grid",x1:x(v),x2:x(v),y1:m.t,y2:H-m.b});el(s,"text",{x:x(v),y:H-m.b+17,"text-anchor":"middle"},v)}
+ for(const v of [0,20,40,60,80]){el(s,"line",{class:"grid",x1:mm.l,x2:W-m.r,y1:y(v),y2:y(v)});el(s,"text",{x:m.l-7,y:y(v)+4,"text-anchor":"end"},v)}
+ el(s,"text",{x:(mm.l+W-m.r)/2,y:H-2,"text-anchor":"middle"},"Resistivity (Ω·m)");el(s,"text",{x:0,y:12},"Depth (m)");
+ const z=D.layers.depths.map((v,k)=>[v,k]).filter((q)=>q[0]<=92);
+ el(s,"polygon",{points:[...z.map(([v,k])=>[x(d.q05[k]),y(v)]),...z.slice().reverse().map(([v,k])=>[x(d.q95[k]),y(v)])].map((q)=>q.join()).join(" "),fill:"var(--est)",opacity:.22});
+ el(s,"polyline",{points:z.map(([v,k])=>[x(d.q50[k]),y(v)].join()).join(" "),fill:"none",stroke:"var(--est)","stroke-width":2});
+ for(const [v,k] of z){const b=el(s,"rect",{x:mm.l,y:y(v)-6,width:W-m.r-mm.l,height:12,fill:"transparent"});hover(b,`${Math.round(v)} m deep: ${d.q50[k]} Ω·m (${d.q05[k]} to ${d.q95[k]})`)}
+ if(w){for(const b of D.holes[hs[0][0]].beds){const g=el(s,"rect",{x:m.l,y:y(b[0]),width:w,height:y(b[1])-y(b[0]),fill:b[3]?"var(--sand)":"var(--clay)"});hover(g,`${b[0].toFixed(0)}–${b[1].toFixed(0)} m: ${b[2]}`)}}
+ $("#logkey").style.visibility=w?"visible":"hidden";
+ $("#cap").textContent=`Site ${i}, ${p.village}. `+(w?`Drill hole ${hs[0][0]} is ${hs[0][1]<1?Math.round(hs[0][1]*1000)+" m":hs[0][1]+" km"} away. `:"No drill hole has this as its nearest sounding. ")+(d.limit_m>=92?"The estimate stays precise down to 90 m.":`The estimate stays within a factor of three down to about ${Math.round(d.limit_m)} m.`);
+ $("#tab").innerHTML="<tr><th>AB/2 (m)</th><th>Reading (Ω·m)</th><th>Model (Ω·m)</th></tr>"+D.ab2.map((a,k)=>`<tr><td>${a}</td><td>${r[k]}</td><td>${d.curve[k]}</td></tr>`).join("")}
+$("#pick").innerHTML=ids.map((i)=>`<option value="${i}">${i}: ${D.sites[i].village}${holesBySite[i]?" (drill hole nearby)":""}</option>`).join("");
+$("#pick").onchange=(e)=>show(+e.target.value);
+const step=(k)=>show(ids[(ids.indexOf(+$("#pick").value)+k+ids.length)%ids.length]);$("#prev").onclick=()=>step(-1);$("#next").onclick=()=>step(1);
+
+function wide(){
+{const s=$("#fft"),W=CW(),H=290,m={l:34,r:8,t:28,b:40};s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.replaceChildren();const n=F.bins.length,bw=(W-m.l-m.r)/n,y=scale(0,22,H-m.b,m.t);
+ for(const v of [0,5,10,15,20]){el(s,"line",{class:"grid",x1:m.l,x2:W-m.r,y1:y(v),y2:y(v)});el(s,"text",{x:m.l-7,y:y(v)+4,"text-anchor":"end"},v)}el(s,"text",{x:0,y:12},"Sites with a peak (of 22)");el(s,"text",{x:(m.l+W)/2,y:H-2,"text-anchor":"middle"},"The 13 possible peak positions, from 1/27 to 13/27");
+ F.bins.forEach((b,k)=>{const x0=m.l+k*bw,lo=F.shuffled_range[0][k],hi=F.shuffled_range[1][k];if(hi>lo)el(s,"rect",{x:x0+bw*.12,y:y(hi),width:bw*.76,height:y(lo)-y(hi),fill:"var(--soft)",stroke:"var(--line)"});const v=F.sites_with_peak[k];el(s,"rect",{x:x0+bw*.31,y:y(v),width:bw*.38,height:y(0)-y(v),fill:"var(--est)",rx:2});const th=[4,7,9,13].includes(k+1);el(s,"text",{x:x0+bw/2,y:H-m.b+17,"text-anchor":"middle",class:th?"t":""},W<560&&!th?"":b.toFixed(2));const g=el(s,"rect",{x:x0,y:m.t,width:bw,height:H-m.b-m.t,fill:"transparent"});hover(g,`${b.toFixed(3)}: ${v} sites. After shuffling: ${Math.round(lo)} to ${Math.round(hi)}`)})}
+$("#fftcap").textContent="Bold labels are the four frequencies my thesis called recurring. All four fall inside the range that shuffled readings give.";
+{const M=F.made_up_ground;$("#ffttext").textContent=`I also tested the method on made-up ground, where the right answer is known. Each ground was measured twice, and the task was to match the two measurements among 40. The Fourier peaks found the right match ${pct(M.matched_by_peaks)} of the time, against ${pct(M.matched_by_chance)} by luck. Simply comparing the readings was right ${(M.matched_by_readings*100).toFixed(1)}% of the time. The information is in the soundings, but the peaks throw it away.`}
+$("#shift").textContent="I found a second mistake while checking. From site 16 onwards, the thesis lists each site’s peaks under the wrong number: the results for sites 17 to 22 appear as 16 to 21, site 22 appears twice, and site 16 is missing.";
+
+$("#limittext").textContent=`Near the surface the estimates are good, usually within about 30%. The uncertainty then grows quickly. At 20 m the 90% range spans a factor of ${L5.range_factor[20]}, at 40 m a factor of ${Math.round(L5.range_factor[40])}, and at 60 m a factor of ${Math.round(L5.range_factor[60])}. For a typical site the useful limit is about ${Math.round(D.layers.limit_median)} m, and only ${lims.filter((v)=>v>=bmin).length} of 22 sites stay precise to ${Math.round(bmin)} m, although the outer electrodes were up to 800 m apart.`;
+{const s=$("#lim"),W=CW(),H=170,m={l:10,r:10,t:44,b:40};s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.replaceChildren();const x=scale(0,92,m.l,W-m.r);el(s,"rect",{x:x(bmin),y:m.t-14,width:x(bmax)-x(bmin),height:H-m.b-m.t+14,fill:"var(--sand)",opacity:.45});el(s,"text",{x:(x(bmin)+x(bmax))/2,y:m.t-22,"text-anchor":"middle",class:"t"},"First brown sand");
+ for(const v of [0,20,40,60,80]){el(s,"line",{class:"grid",x1:x(v),x2:x(v),y1:m.t-14,y2:H-m.b});el(s,"text",{x:x(v),y:H-m.b+17,"text-anchor":v?"middle":"start"},v+(v?"":" m"))}el(s,"text",{x:W/2,y:H-2,"text-anchor":"middle"},"Depth (m)");
+ const placed=[];for(const i of ids.slice().sort((a,b)=>D.layers.sites[a].limit_m-D.layers.sites[b].limit_m)){const v=D.layers.sites[i].limit_m,cx=x(v);let row=0;while(placed.some((q)=>q[1]===row&&Math.abs(q[0]-cx)<17))row++;placed.push([cx,row]);const c=el(s,"circle",{cx,cy:H-m.b-12-row*17,r:7,fill:"var(--est)",stroke:"var(--surface)","stroke-width":2});hover(c,`Site ${i}: ${Math.round(v)} m`)}}
+$("#thick").textContent=`Thin beds are the other problem. With the contrast found beside the drill holes, a sand bed 20 m down must be about ${R.thickness_needed_m[20]} m thick before a sounding would notice it at all, and one 50 m down about ${Math.round(R.thickness_needed_m[50])} m thick. The drill holes contain ${R.n_sand_bodies} separate sand bodies, and only ${R.n_thick_enough} are thick enough for their depth.`;
+
+{const s=$("#power"),W=CW(),nar=W<560,rowsD=[["Real soundings",[L5.auc],"obs"],["Random soundings",L5.auc_random_pairs,"range"],["Simulated: no contrast",P.contrast["1.0"].auc_surveys,"est"],["Simulated: sand 2× clay",P.contrast["2.0"].auc_surveys,"est"],["Simulated: sand 4× clay",P.contrast["4.0"].auc_surveys,"est"],["Simulated: sand 8× clay",P.contrast["8.0"].auc_surveys,"est"]],m={l:nar?6:200,r:16,t:26,b:40},rh=nar?48:38,H=m.t+rh*rowsD.length+m.b;s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.replaceChildren();const x=scale(.2,1,m.l,W-m.r);
+ for(const v of [.2,.4,.5,.6,.8,1]){el(s,"line",{class:"grid",x1:x(v),x2:x(v),y1:m.t,y2:H-m.b,...(v===.5?{style:"stroke:var(--ink2);stroke-dasharray:4 4"}:{})});el(s,"text",{x:x(v),y:H-m.b+17,"text-anchor":"middle"},v)}el(s,"text",{x:x(.5),y:14,"text-anchor":"middle"},"coin toss");el(s,"text",{x:(m.l+W-m.r)/2,y:H-2,"text-anchor":"middle"},"Score for telling sand from clay");
+ rowsD.forEach(([n,v,c],k)=>{const cy=m.t+rh*(k+(nar?.72:.5));el(s,"text",{x:nar?m.l:0,y:nar?cy-14:cy+4,class:k?"":"t",style:"paint-order:stroke;stroke:var(--surface);stroke-width:5px"},n);if(c==="range"){el(s,"line",{x1:x(v[0]),x2:x(v[2]),y1:cy,y2:cy,stroke:"var(--clay)","stroke-width":8,"stroke-linecap":"round",opacity:.5});el(s,"circle",{cx:x(v[1]),cy,r:6,fill:"var(--clay)",stroke:"var(--surface)","stroke-width":2});const g=el(s,"rect",{x:x(v[0]),y:cy-14,width:x(v[2])-x(v[0]),height:28,fill:"transparent"});hover(g,`Random pairs: typically ${f2(v[1])}, 90% between ${f2(v[0])} and ${f2(v[2])}`)}else for(const q of v){const g=el(s,"circle",{cx:x(q),cy,r:c==="obs"?8:6,fill:`var(--${c})`,"fill-opacity":c==="obs"?1:.75,stroke:"var(--surface)","stroke-width":2});hover(g,`${n}: ${f2(q)}`)}})}}
+wide();let lastW=CW();addEventListener("resize",()=>{if(CW()!==lastW){lastW=CW();wide();map(+$("#pick").value)}});
+$("#powcap").textContent=`Each simulated dot is one made-up survey of the same five holes. The bar shows the middle 90% of 5,000 random pairings of holes and soundings.`;
+$("#powtext").textContent=`The real soundings scored ${f2(L5.auc)}. Pairing the holes with random soundings gave ${f2(L5.auc_random_pairs[1])} on average, so being nearby did not clearly help (p = ${f2(L5.p)}). The test itself works: in simulated surveys where sand was only twice as resistive as clay, the score rose to about ${P.contrast["2.0"].auc_mean.toFixed(1)}. So either the contrast in the real ground is weaker or hidden by salty water, or the layers change over the distance between hole and sounding.`;
+$("#holes").innerHTML="<tr><th>Drill hole</th><th>Nearest sounding</th><th>Distance</th><th>Score</th><th>First brown sand</th></tr>"+Object.entries(D.layers.pairs).map(([h,p])=>`<tr><td>${h}, ${D.holes[h].village}</td><td>${p.site}</td><td>${p.km<1?Math.round(p.km*1000)+" m":p.km+" km"}</td><td>${f2(L5.auc_each[h])}</td><td>${Math.round(R.brown_sand_first_m[h])} m</td></tr>`).join("");
+$("#holenote").textContent=`Hole 5, only 120 m from its sounding, scored better than with any of the other 21 soundings. One good result out of five can happen by luck, so I treat it as a hint.`;
+{const a=G.closest[4],b=G.closest[5],i=(v)=>`${Math.round(v[0])} to ${Math.round(v[1])}`;$("#guided").textContent=`Next I gave the model the drilled layers and asked only what resistivity the sand and the clay must have. Beside hole 5 the fit is good, and it needs sand at ${Math.round(b.sand)} Ω·m (95% range ${i(b.sand_95)}) and clay at ${Math.round(b.clay)} Ω·m (${i(b.clay_95)}). Hole 4 gives a similar ratio, ${Math.round(a.sand)} against ${Math.round(a.clay)}, but the fit there is poor, so its numbers are less reliable.`}
+$("#swap").textContent=`This does not mean the sounding recognises its own hole. When each sounding was fitted with all five drill logs in turn, its own log ranked ${G.mean_rank} on average, and pure chance gives 3. Different layer patterns can explain the same readings.`;
+show(15);
+</script>
+</body>
+</html>
