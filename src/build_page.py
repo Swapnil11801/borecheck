@@ -1,4 +1,4 @@
-"""Put the results into the page template and write docs/index.html (one file, no outside links needed)."""
+"""Put the results into the page template and write web/index.html (one file, no outside links needed)."""
 import json
 import os
 
@@ -12,5 +12,5 @@ data["sites"] = {str(k): {"lat": a, "lon": o, "village": v} for k, (a, o, v) in 
 data["holes"] = {str(k): v for k, v in drill_holes().items()}
 page = open(os.path.join(ROOT, "src", "page.html"), encoding="utf-8").read()
 out = page.replace("/*DATA*/null", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
-open(os.path.join(ROOT, "docs", "index.html"), "w", encoding="utf-8").write(out)
-print("docs/index.html", len(out) // 1024, "KB")
+open(os.path.join(ROOT, "web", "index.html"), "w", encoding="utf-8").write(out)
+print("web/index.html", len(out) // 1024, "KB")

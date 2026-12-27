@@ -1,10 +1,16 @@
-# BoreCheck
+# BoreCheck: can electrical soundings find arsenic-safe sand?
 
-Testing 22 electrical soundings against five drill holes in Matlab, Bangladesh, an area with arsenic in its shallow groundwater.
+[![Tests](https://github.com/Swapnil11801/borecheck/actions/workflows/tests.yml/badge.svg)](https://github.com/Swapnil11801/borecheck/actions/workflows/tests.yml)
 
-This is a re-analysis of the data from my undergraduate thesis (Jashore University of Science and Technology). It corrects the thesis: the "recurring frequencies" reported there came from the number of readings, not from the ground.
+**22 electrical soundings tested against five drill holes in Matlab, Bangladesh, where the shallow groundwater contains arsenic.**
+This re-analysis of my undergraduate thesis data also corrects the thesis: the "recurring frequencies" it reported came from the number of
+readings, not from the ground.
 
-**Results page:** open `docs/index.html`, or see <https://swapnil11801.github.io/borecheck/>.
+🌍 **Live page:** https://swapnil11801.github.io/borecheck/ &nbsp;·&nbsp;
+📄 **Research note:** [RESEARCH.md](RESEARCH.md) &nbsp;·&nbsp;
+📘 **User manual:** [docs/USER_MANUAL.md](docs/USER_MANUAL.md)
+
+![BoreCheck showing site 15 beside drill hole 5](docs/borecheck.png)
 
 ## Main results
 
@@ -32,7 +38,7 @@ src/layers.py           layered models with uncertainty, blind test against the 
 src/power_test.py       the same test on simulated surveys
 src/guided.py           fits that use the drilled layers
 src/resolution.py       how thick a sand bed must be before a sounding notices it
-src/build_page.py       writes docs/index.html
+src/build_page.py       writes web/index.html
 ```
 
 ## Run it
